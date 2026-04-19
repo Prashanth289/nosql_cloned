@@ -41,13 +41,31 @@ class BlockListView extends ConsumerWidget {
       );
     }
 
+    // 🔥 IMPORTANT: compute numbering sequence
+    int currentNumber = 1;
+
     return ReorderableColumn(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       onReorder: onReorder,
       children: blocks.map((block) {
+        Block updatedBlock = block;
+
+        if (block.type == BlockType.numberedList) {
+          updatedBlock = block.copyWith(
+            metadata: {
+              ...block.metadata,
+              "listIndex": currentNumber,
+            },
+          );
+          currentNumber++;
+        } else {
+          // Reset numbering when block type changes
+          currentNumber = 1;
+        }
+
         return BlockWidget(
           key: ValueKey(block.id),
-          block: block,
+          block: updatedBlock,
           onChanged: onBlockChanged,
           onEnterPressed: () {
             final index = blocks.indexOf(block);
